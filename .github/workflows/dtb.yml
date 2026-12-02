@@ -1,0 +1,20 @@
+name: A21s DTB test
+on:
+  push:
+    branches: [a21s-dtb-test]
+  workflow_dispatch:
+jobs:
+  dtbs:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi bc bison flex libssl-dev libelf-dev device-tree-compiler python3
+      - run: bash build.sh build dtbs dtbo.img
+      - uses: actions/upload-artifact@v4
+        with:
+          name: A21s-device-trees-UNTESTED
+          path: |
+            out/arch/arm64/boot/dts/**/*.dtb
+            out/arch/arm64/boot/dts/**/*.dtbo
+            out/**/dtbo.img
+          if-no-files-found: error
